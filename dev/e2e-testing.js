@@ -84,7 +84,7 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   check('AC-14', '% ปีนี้ทศนิยม 2 ตำแหน่ง ติดคำ "ประมาณ" ไม่แปลงต่อปี', /\b5\.54%/.test(pctTile) && pctTile.includes('ประมาณ') && !pctTile.includes('ต่อปี'), pctTile.replace(/\n/g, ' '));
   await p.click('button[data-help="pct"]'); await p.waitForSelector('#sheet');
   const pctHelp = await p.innerText('#sheet');
-  check('AC-14', 'ลิงก์ "% นี้คิดอย่างไร" (0.4.6) เปิดคำอธิบาย: กำไรไม่รวมเงินนำส่ง + ค่าประมาณ + อัตราเฉลี่ยของ My GPF', has(pctHelp, ['% นี้คิดอย่างไร', 'ไม่รวมเงินนำส่ง', 'ค่าประมาณ', 'My GPF', 'อัตราเฉลี่ยต่อปี']), pctHelp.replace(/\n/g, ' '));
+  check('AC-14', 'ลิงก์ "% นี้คิดอย่างไร" (0.4.6) เปิดคำอธิบาย: กำไรไม่รวมเงินนำส่ง + ค่าประมาณ + อัตราเฉลี่ยของ My GPF', has(pctHelp, ['% นี้คิดอย่างไร', 'ไม่รวมเงินนำส่ง', 'ค่าประมาณ', 'My GPF', 'อัตราเฉลี่ยต่อปีย้อนหลังหลายปี']), pctHelp.replace(/\n/g, ' '));
   await p.click('#sheet [data-close]');
   // 0.4.6 ง: ลิงก์ % ชิดขวา ใต้กล่องผลตอบแทน
   const lk = await p.evaluate(() => { const a = document.querySelector('button[data-help="pct"]').getBoundingClientRect(), t = document.querySelector('.tiles .tile:nth-child(2)').getBoundingClientRect(); return { linkR: Math.round(a.right), tileR: Math.round(t.right), below: a.top >= t.bottom, txt: document.querySelector('button[data-help="pct"]').textContent }; });
