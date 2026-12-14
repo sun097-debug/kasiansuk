@@ -105,7 +105,7 @@ function compute(st, method = 'monthEnd') {
 }
 
 // ---------- เงินต้นไม่ทันสมัย (C-5) ----------
-const PAY_START = 25;   // รอบเงินเข้าเริ่มวันที่ 25 — ค่าเดียว แก้ได้ที่นี่
+const PAY_START = 20;   // รอบเงินเข้าเริ่มวันที่ 20 (0.4.5 — D-33: เดิม 25; ปฏิทินกรมบัญชีกลาง 2569 มีเดือนที่จ่ายวันที่ 23–24) — ค่าเดียว แก้ได้ที่นี่
 function principalNote(recs, L) {
   if (P(L) == null) return null;
   let changedOn = null, prevPv = null;

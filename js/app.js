@@ -1,4 +1,4 @@
-// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
+// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
 // หน้าที่มีในรุ่นนี้: เริ่มใช้, หน้าหลัก (+ กราฟ + สรุปสมุด), เมนูบันทึก, บันทึกยอด/แก้, ยอดสิ้นปี,
 // จดเงินนำส่ง / จดการเปลี่ยนแผน / จดการออมเพิ่ม (ไม่ใช้คำนวณ), ประวัติ (ทุกประเภท + ตัวกรอง),
 // สำรองข้อมูล (สำรอง / กู้คืน / ข้อความสำคัญ)
@@ -6,7 +6,7 @@
 'use strict';
 const { BOX, compute, fmtMoney, fmtSigned, fmtPct, P, byDate, dayNum } = Calc;
 const { thaiDate, thaiDateShort, todayIso, defaultDataDate, moneyInput, groupDigits, MONTHS } = Forms;
-const VERSION = '0.4.4';
+const VERSION = '0.4.5';
 const app = document.getElementById('app');
 
 let state = null;          // ข้อมูลทั้งหมดในเครื่อง (null = ยังไม่เคยใช้)
@@ -506,7 +506,7 @@ function askPrincipal(q, later) {
 }
 function saveBalance(rec, editing, snoozeUntil) {
   const next = clone(state);
-  if (snoozeUntil) next.meta.principalSnoozeUntil = snoozeUntil;   // กด "ไว้ทีหลัง" → ไม่ถามอีกจนถึงวันที่ 25 รอบถัดไป
+  if (snoozeUntil) next.meta.principalSnoozeUntil = snoozeUntil;   // กด "ไว้ทีหลัง" → ไม่ถามอีกจนถึงวันที่ 20 รอบถัดไป (D-33)
   if (editing) next.records = next.records.filter(r => r.date !== editing.date);
   next.records.push(rec); changed(next);
   if (persist(next, editing ? 'แก้แล้ว ตัวเลขทุกจุดคำนวณใหม่แล้ว' : 'บันทึกแล้ว')) { draft = null; go(editing ? `#/history/b/${rec.date}` : '#/home'); }
@@ -844,6 +844,7 @@ function renderData() {
       <h2 class="card-title">สำรองข้อมูล</h2>
       <p class="small muted" style="margin:0">${backupStatus(m)}</p>
       <p class="small" style="margin:0">กดแต่ละครั้งได้ไฟล์ใหม่ที่มีข้อมูลครบทุกปี เก็บไว้ในที่ที่ไม่หายเมื่อเปลี่ยนเครื่อง เช่น iCloud Drive หรือ Google Drive</p>
+      <p class="small" id="icon-delete-note" style="margin:0">ลบไอคอนออกจากหน้าจอโฮม ข้อมูลในไอคอนอาจหายไปด้วย — สำรองก่อนเสมอ</p>
       <button type="button" class="btn btn-primary" id="do-backup">สำรองข้อมูล</button>
     </section>` : ''}
     <section class="card">

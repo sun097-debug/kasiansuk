@@ -165,7 +165,11 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   for (const h of ['#/record/deposit', '#/record/plan', '#/record/saving', '#/history?f=deposit', '#/history?f=plan', '#/history?f=saving', '#/history/l/t01-plan-2607'])
     await go(p, h, 'main');
   for (const s of ['hot', 'rain', 'snow', 'mist']) { await p.goto(URL + '?season=' + s + '&r=' + (++n) + '#/'); await p.waitForSelector('.big-money'); }
-  await go(p, '#/data', '#do-backup'); await p.click('#do-backup'); await p.waitForSelector('#bk-go');
+  await go(p, '#/data', '#do-backup');
+  // 0.4.5 D-31 (O-11): บรรทัดเตือนลบไอคอนในการ์ดสำรองข้อมูล อยู่ก่อนปุ่มสำรอง
+  const del = await p.$eval('#icon-delete-note', el => ({ t: el.textContent, inCard: !!el.closest('section') && !!el.closest('section').querySelector('#do-backup') })).catch(() => null);
+  check('D-31', 'หน้าสำรองข้อมูลมีบรรทัด "ลบไอคอน… ข้อมูลในไอคอนอาจหายไปด้วย — สำรองก่อนเสมอ" ในการ์ดเดียวกับปุ่มสำรอง', !!del && del.inCard && del.t.includes('ข้อมูลในไอคอนอาจหายไปด้วย') && del.t.includes('สำรองก่อนเสมอ'), del ? del.t : 'ไม่พบ');
+  await p.click('#do-backup'); await p.waitForSelector('#bk-go');
   const dl = p.waitForEvent('download', { timeout: 3000 }).catch(() => null);
   await p.click('#bk-go'); const file = await dl;
   check('ประกอบ AC-23', 'กดสำรองแล้วได้ไฟล์ในเครื่อง (ไม่ได้ส่งไปที่ใด)', !!file && /^kasiansuk-backup-2569-12-16/.test(file.suggestedFilename()), file ? file.suggestedFilename() : 'ไม่มีไฟล์');

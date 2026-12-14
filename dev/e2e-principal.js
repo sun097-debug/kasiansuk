@@ -50,7 +50,7 @@ const plusDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCD
   await dataAt('2026-11-30'); await newBalance('944000');
   check('ข้อมูล 30 พ.ย. (ยังไม่พลาดรอบ) → ไม่มีกล่องเตือนในฟอร์ม', (await formDate()) === '2026-11-30' && !(await p.isVisible('#principal-hint')));
   await dataAt('2026-12-10'); await newBalance('945000');
-  check('ข้อมูล 10 ธ.ค. (พลาด 1 รอบ: 25 พ.ย.) → กล่องเตือนในฟอร์มขึ้น', await p.isVisible('#principal-hint') && (await p.innerText('#principal-hint')).includes('15 พ.ย. 2569'));
+  check('ข้อมูล 10 ธ.ค. (พลาด 1 รอบ: 20 พ.ย.) → กล่องเตือนในฟอร์มขึ้น', await p.isVisible('#principal-hint') && (await p.innerText('#principal-hint')).includes('15 พ.ย. 2569'));
   await p.screenshot({ path: (process.env.SHOTS || '/tmp/shots') + '/P01-hint.png', fullPage: true });
   await p.fill('#f-pm', '324750');
   check('แก้เงินต้นในฟอร์ม → กล่องเตือนหายทันที', !(await p.isVisible('#principal-hint')));
@@ -63,19 +63,21 @@ const plusDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCD
   await p.click('#q-later'); await p.waitForSelector('.big-money');
   await dataAt('2027-01-12'); await newBalance('946500'); await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
   check('กด "ไว้ทีหลัง" แล้ว ข้อมูล 12 ม.ค. (รอบเดิม) → ไม่ถามซ้ำ', !(await p.isVisible('#sheet')) && (await p.isVisible('.big-money')));
-  // 0.4.4 ผลพลอยได้ (แผน Testing 2.10): เปิดแอพวันที่ 26 แต่ข้อมูลเป็นของวันที่ 24 (เงินเดือนยังไม่เข้า) → ไม่ถาม
-  await clockAt('2027-01-26'); await newBalance('946800');
-  check('0.4.4 เปิดแอพ 26 ม.ค. → วันที่เติมไว้ 24 ม.ค.', (await formDate()) === '2027-01-24', await formDate());
+  // 0.4.4 ผลพลอยได้ (แผน Testing 2.10): เปิดแอพวันที่ 21 แต่ข้อมูลเป็นของวันที่ 19 (ก่อนรอบเงินเดือน) → ไม่ถาม
+  // 0.4.5 (D-33): เส้นแบ่งรอบเป็นวันที่ 20 → เลื่อนจาก "เปิด 26 / ข้อมูล 24" เป็น "เปิด 21 / ข้อมูล 19"
+  await clockAt('2027-01-21'); await newBalance('946800');
+  check('0.4.4 เปิดแอพ 21 ม.ค. → วันที่เติมไว้ 19 ม.ค.', (await formDate()) === '2027-01-19', await formDate());
   await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
-  check('0.4.4 ข้อมูล 24 ม.ค. (ก่อนวันที่ 25) → ไม่ถาม แม้เปิดแอพวันที่ 26', !(await p.isVisible('#sheet')) && (await p.isVisible('.big-money')));
-  await dataAt('2027-01-26'); await newBalance('947000'); await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
-  check('ข้อมูล 26 ม.ค. (รอบใหม่) ยังไม่แก้ → ถามอีกครั้ง', await p.isVisible('#sheet'));
+  check('0.4.5 ข้อมูล 19 ม.ค. (ก่อนวันที่ 20) → ไม่ถาม แม้เปิดแอพวันที่ 21', !(await p.isVisible('#sheet')) && (await p.isVisible('.big-money')));
+  // 0.4.5: กด "ไว้ทีหลัง" 10 ม.ค. แล้ว ข้อมูล 24 ม.ค. → ถามอีกครั้ง (รอบใหม่เริ่ม 20 ม.ค. — ผลที่ซันยอมรับ 30 พ.ย.)
+  await dataAt('2027-01-24'); await newBalance('947000'); await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
+  check('0.4.5 ข้อมูล 24 ม.ค. (รอบใหม่เริ่ม 20 ม.ค.) ยังไม่แก้ → ถามอีกครั้ง', await p.isVisible('#sheet'));
   await p.click('#q-fix'); await p.fill('#f-pm', '327000'); await p.fill('#f-pg', '327000'); await p.click('#bal-form button[type=submit]'); await p.waitForSelector('.big-money');
   check('แก้เงินต้นแล้ว → ป้าย "อาจสูงเกินจริง" หาย', !(await p.innerText('main')).includes('อาจสูงเกินจริง'));
   // วันที่ที่เติมไว้ซ้ำกับรายการเดิม (เช่น My GPF ยังไม่อัปเดตช่วงวันหยุด) → บอก "มีรายการวันที่นี้แล้ว"
-  await clockAt('2027-01-28'); await newBalance('947100'); await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
-  check('0.4.4 วันที่เติมไว้ (26 ม.ค.) ซ้ำรายการเดิม → บอก "มีรายการวันที่นี้แล้ว" + ปุ่มไปแก้รายการเดิม',
-    (await p.innerText('#bal-form')).includes('มีรายการวันที่นี้แล้ว') && (await p.isVisible('a[href="#/record/balance/2027-01-26"]')));
+  await clockAt('2027-01-26'); await newBalance('947100'); await p.click('#bal-form button[type=submit]'); await p.waitForTimeout(300);
+  check('0.4.4 วันที่เติมไว้ (24 ม.ค.) ซ้ำรายการเดิม → บอก "มีรายการวันที่นี้แล้ว" + ปุ่มไปแก้รายการเดิม',
+    (await p.innerText('#bal-form')).includes('มีรายการวันที่นี้แล้ว') && (await p.isVisible('a[href="#/record/balance/2027-01-24"]')));
   check('ไม่มีข้อผิดพลาดในหน้า', errs.length === 0, errs.join(' / '));
   console.log(`\nรวม ผ่าน ${pass} / ไม่ผ่าน ${fail}`); await b.close(); if (fail) process.exitCode = 1;
 })();
