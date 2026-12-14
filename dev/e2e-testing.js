@@ -84,14 +84,30 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   check('AC-14', '% ปีนี้ทศนิยม 2 ตำแหน่ง ติดคำ "ประมาณ" ไม่แปลงต่อปี', /\b5\.54%/.test(pctTile) && pctTile.includes('ประมาณ') && !pctTile.includes('ต่อปี'), pctTile.replace(/\n/g, ' '));
   await p.click('button[data-help="pct"]'); await p.waitForSelector('#sheet');
   const pctHelp = await p.innerText('#sheet');
-  check('AC-14', 'ลิงก์ "ต่างจาก My GPF อย่างไร" เปิดคำอธิบายเรื่องอัตราเฉลี่ยของ My GPF', has(pctHelp, ['My GPF', 'อัตราเฉลี่ยต่อปี']));
+  check('AC-14', 'ลิงก์ "% นี้คิดอย่างไร" (0.4.6) เปิดคำอธิบาย: กำไรไม่รวมเงินนำส่ง + ค่าประมาณ + อัตราเฉลี่ยของ My GPF', has(pctHelp, ['% นี้คิดอย่างไร', 'ไม่รวมเงินนำส่ง', 'ค่าประมาณ', 'My GPF', 'อัตราเฉลี่ยต่อปี']), pctHelp.replace(/\n/g, ' '));
   await p.click('#sheet [data-close]');
+  // 0.4.6 ง: ลิงก์ % ชิดขวา ใต้กล่องผลตอบแทน
+  const lk = await p.evaluate(() => { const a = document.querySelector('button[data-help="pct"]').getBoundingClientRect(), t = document.querySelector('.tiles .tile:nth-child(2)').getBoundingClientRect(); return { linkR: Math.round(a.right), tileR: Math.round(t.right), below: a.top >= t.bottom, txt: document.querySelector('button[data-help="pct"]').textContent }; });
+  check('0.4.6 ง', 'ลิงก์ "% นี้คิดอย่างไร" ชิดขวาตรงขอบกล่อง % และอยู่ใต้กล่อง', lk.txt === '% นี้คิดอย่างไร' && Math.abs(lk.linkR - lk.tileR) <= 2 && lk.below, JSON.stringify(lk));
   check('AC-15', 'แสดง "คำนวณถึง 15 พ.ย. 2569" และ "เงินต้นอัปเดตล่าสุด 15 พ.ย. 2569"', has(t, ['คำนวณถึง 15 พ.ย. 2569', 'เงินต้นอัปเดตล่าสุด 15 พ.ย. 2569']));
   // AC-26 กราฟ: จุดเฉพาะวันที่บันทึกจริง (ยอดเงิน + ยอดสิ้นปี) — ไฟล์มี 4 ยอดเงิน (1 ยอดอยู่ปี 2568) + ยอดสิ้นปี 2568
   check('AC-26', 'กราฟ "ปีนี้" 4 จุด = ยอดสิ้นปี 2568 + 3 ยอดปี 2569 (15 ส.ค. 15 ต.ค. 15 พ.ย.)', (await dots(p)) === 4 && (await chartLabel(p)).includes('ตั้งแต่ 31 ธ.ค. 2568 ถึง 15 พ.ย. 2569'), `${await dots(p)} จุด`);
+  // 0.4.6 ข: เลื่อนลงมาที่กราฟ แล้วกดสลับ → หน้าค้างที่เดิม ไม่เด้งขึ้นบน
+  await p.evaluate(() => document.querySelector('[data-range="all"]').scrollIntoView({ block: 'center' }));
+  const yBefore = await p.evaluate(() => Math.round(window.scrollY));
   await p.click('[data-range="all"]'); await p.waitForTimeout(150);
+  const yAfter = await p.evaluate(() => Math.round(window.scrollY));
+  check('0.4.6 ข', 'กด "ทั้งหมด" แล้วหน้าค้างตำแหน่งเดิม (ไม่เด้งขึ้นบนสุด)', yBefore > 100 && Math.abs(yAfter - yBefore) <= 2, `ก่อน ${yBefore} หลัง ${yAfter}`);
   check('AC-26', 'กราฟ "ทั้งหมด" 5 จุด เริ่ม 15 มิ.ย. 2568 — ไม่มีจุดแทรกวันอื่น (เงินนำส่ง/สมุดไม่ขึ้นกราฟ)', (await dots(p)) === 5 && (await chartLabel(p)).includes('ตั้งแต่ 15 มิ.ย. 2568'), `${await dots(p)} จุด`);
   await p.click('[data-range="year"]');
+  // 0.4.6 ก: จำลอง "Zoom text" ของ Chrome — ขยายตัวอักษรทุกจุด 1.5 และ 2 เท่า → ตัวเลขในกล่องกำไร/% ต้องไม่ล้นกล่อง
+  for (const s of [1.5, 2]) {
+    await p.reload(); await p.waitForSelector('.tiles');
+    const z = await p.evaluate(sc => { const els = [...document.querySelectorAll('body, body *')]; const sz = els.map(e => parseFloat(getComputedStyle(e).fontSize)); els.forEach((e, i) => e.style.fontSize = (sz[i] * sc) + 'px');
+      return [...document.querySelectorAll('.tiles .tile')].map(t => { const v = t.querySelector('.tile-value'); return { over: v.scrollWidth > t.clientWidth - 28 + 1, vw: v.scrollWidth, tw: t.clientWidth }; }); }, s);
+    check('0.4.6 ก', `ขยายตัวอักษร ${s} เท่า (จำลอง) → ตัวเลขกำไรและ % ไม่ล้นกล่อง ไม่ซ้อนกัน`, z.every(x => !x.over), JSON.stringify(z));
+  }
+  await p.reload(); await p.waitForSelector('.tiles');
 
   // =====================================================================
   // 3. บันทึกยอดใหม่โดยไม่แก้เงินต้น — เช็กลิสต์ข้อ 2, AC-02, AC-03, AC-16

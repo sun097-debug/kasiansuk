@@ -50,7 +50,7 @@ const plusDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCD
   await dataAt('2026-11-30'); await newBalance('944000');
   check('ข้อมูล 30 พ.ย. (ยังไม่พลาดรอบ) → ไม่มีกล่องเตือนในฟอร์ม', (await formDate()) === '2026-11-30' && !(await p.isVisible('#principal-hint')));
   await dataAt('2026-12-10'); await newBalance('945000');
-  check('ข้อมูล 10 ธ.ค. (พลาด 1 รอบ: 20 พ.ย.) → กล่องเตือนในฟอร์มขึ้น', await p.isVisible('#principal-hint') && (await p.innerText('#principal-hint')).includes('15 พ.ย. 2569'));
+  check('ข้อมูล 10 ธ.ค. (พลาด 1 รอบ: 20 พ.ย.) → กล่องเตือนในฟอร์มขึ้น', await p.isVisible('#principal-hint') && (await p.innerText('#principal-hint')).includes('เงินต้นนี้เท่าเดิมตั้งแต่ 15 พ.ย. 2569'));   // 0.4.6 ค: "เท่าเดิม" แทน "เท่ากับ"
   await p.screenshot({ path: (process.env.SHOTS || '/tmp/shots') + '/P01-hint.png', fullPage: true });
   await p.fill('#f-pm', '324750');
   check('แก้เงินต้นในฟอร์ม → กล่องเตือนหายทันที', !(await p.isVisible('#principal-hint')));

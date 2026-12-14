@@ -1,4 +1,4 @@
-// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
+// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
 // หน้าที่มีในรุ่นนี้: เริ่มใช้, หน้าหลัก (+ กราฟ + สรุปสมุด), เมนูบันทึก, บันทึกยอด/แก้, ยอดสิ้นปี,
 // จดเงินนำส่ง / จดการเปลี่ยนแผน / จดการออมเพิ่ม (ไม่ใช้คำนวณ), ประวัติ (ทุกประเภท + ตัวกรอง),
 // สำรองข้อมูล (สำรอง / กู้คืน / ข้อความสำคัญ)
@@ -6,7 +6,7 @@
 'use strict';
 const { BOX, compute, fmtMoney, fmtSigned, fmtPct, P, byDate, dayNum } = Calc;
 const { thaiDate, thaiDateShort, todayIso, defaultDataDate, moneyInput, groupDigits, MONTHS } = Forms;
-const VERSION = '0.4.5';
+const VERSION = '0.4.6';
 const app = document.getElementById('app');
 
 let state = null;          // ข้อมูลทั้งหมดในเครื่อง (null = ยังไม่เคยใช้)
@@ -158,10 +158,11 @@ const HELP = {
     <li>เลื่อนลง แตะ <b>เปลี่ยนแปลงอัตราการออมเพิ่ม</b></li>
     <li>แตะ <b>ประวัติ</b> (มุมขวาบน)</li>
     <li>ใช้วันที่ตรง <b>"วันที่มีผล"</b> และอัตรา %</li></ol>`,
-  pct: `<h2>% ของแอพต่างจาก My GPF อย่างไร</h2>
-    <p style="margin:0">ของแอพ = ผลตอบแทนตั้งแต่ 1 ม.ค. ถึงวันที่ข้อมูล</p>
-    <p style="margin:0">ของ My GPF = อัตราเฉลี่ยต่อปีหลายปี อัปเดตสัปดาห์ละครั้ง ตัวเลขจึงไม่เท่ากัน</p>
-    <p style="margin:0">แอพไม่รู้วันที่เงินเข้าแน่นอน จึงถือว่าเงินเข้าปลายเดือน ตัวเลขจึงเป็นค่าประมาณ</p>`,
+  // 0.4.6: เนื้อหาสั้นลง บอกวิธีคิดก่อน (ซันเลือก 14 ธ.ค.) — รายละเอียดสูตรอยู่ใน Calculation v1.1 หัวข้อ 4
+  pct: `<h2>% นี้คิดอย่างไร</h2>
+    <p style="margin:0">คิดจากกำไรปีนี้ ซึ่ง<b>ไม่รวมเงินนำส่ง</b> (เงินที่คุณและรัฐส่งเข้าไป)</p>
+    <p style="margin:0">นับตั้งแต่ต้นปีถึงวันที่ข้อมูล และเป็นค่าประมาณ</p>
+    <p style="margin:0">ของ My GPF = อัตราเฉลี่ยต่อปีหลายปี อัปเดตสัปดาห์ละครั้ง ตัวเลขจึงไม่เท่ากัน</p>`,
 };
 const helpNote = '<p class="xsmall muted" style="margin:0">ชื่อเมนูอาจเปลี่ยนเมื่อ My GPF อัปเดต</p><button type="button" class="btn btn-soft" data-close>ปิด</button>';
 function openHelp(key) { openSheet(HELP[key] + (key === 'pct' ? '<button type="button" class="btn btn-soft" data-close>ปิด</button>' : helpNote)); }
@@ -316,7 +317,7 @@ function renderHome() {
         <div class="tile${pctDown ? ' down' : ''}"><span class="tile-label">ผลตอบแทน${yw}</span>${pctTile}</div>
       </div>
       ${note ? `<a class="note-line" href="#/record/balance/${L.date}">เงินต้นอาจยังไม่รวมเงินนำส่งรอบล่าสุด (ไม่เปลี่ยนตั้งแต่ ${thaiDate(note.sameSince)}) — แตะเพื่อแก้เงินต้น</a>` : ''}
-      <button type="button" class="link-btn" data-help="pct">ต่างจาก My GPF อย่างไร</button>
+      <button type="button" class="link-btn link-end" data-help="pct">% นี้คิดอย่างไร</button>
       <div class="split">
         <div class="row"><span>เงินที่ส่งเข้าไป${yw}</span><b class="num">${fmtMoney(yf.contributed.total)} บาท</b></div>
         <div class="row sub"><span>${BOX.pm}</span><span class="num">${fmtMoney(yf.contributed.m)} บาท</span></div>
@@ -355,7 +356,11 @@ function renderHome() {
     const next = clone(state); next.meta.bannerDismissedAt = nowStamp(); next.meta.bannerDismissedChanges = next.meta.changesSinceBackup || 0;
     if (persist(next)) renderHome();
   });
-  app.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => { chartRange = b.dataset.range; renderHome(); }));
+  // 0.4.6: สลับ ปีนี้/ทั้งหมด แล้วหน้าค้างที่เดิม (เดิมวาดใหม่แล้วเด้งขึ้นบนสุด) + โฟกัสกลับที่ปุ่มที่กด
+  app.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => {
+    const y = window.scrollY; chartRange = b.dataset.range; renderHome(); window.scrollTo(0, y);
+    const again = app.querySelector(`[data-range="${chartRange}"]`); if (again) again.focus({ preventScroll: true });
+  }));
 }
 
 // สรุปสมุดบนหน้าหลัก (F-17 ควรมี) — แสดงเฉพาะเมื่อเคยจดเปลี่ยนแผนหรือออมเพิ่ม; ใช้รายการล่าสุดที่มีผลแล้ว
@@ -478,7 +483,7 @@ function renderBalance(editDate, errors = {}, extra = {}) {
     const a = Forms.parseMoney(f.pm), b = Forms.parseMoney(f.pg);
     const h = a.ok && b.ok ? Forms.principalHint(state, iso, a.value, b.value) : null;
     hintBox.hidden = !h;
-    if (h) hintBox.textContent = `เงินต้นนี้เท่ากับตั้งแต่ ${thaiDate(h.sameSince)} — รอบเงินเดือนล่าสุดน่าจะเปลี่ยนแล้ว ตรวจกับ My GPF ก่อนบันทึก`;
+    if (h) hintBox.textContent = `เงินต้นนี้เท่าเดิมตั้งแต่ ${thaiDate(h.sameSince)} — รอบเงินเดือนล่าสุดน่าจะเปลี่ยนแล้ว ตรวจกับ My GPF ก่อนบันทึก`;
     const pn = form.querySelector('#prefill-note'); if (pn) pn.hidden = !!h;
   };
   if (hintBox) { form.querySelectorAll('select, #f-pm, #f-pg').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateHint)); updateHint(); }
