@@ -193,6 +193,22 @@ const check = (name, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok
       ios === t2.includes('ไม่ตามไปที่ไอคอน') && ios === t2.includes('เสี่ยงข้อมูลหายน้อยกว่า') && t2.includes('เปิดง่ายเหมือนแอพ'), t2.replace(/\n/g, ' / ').slice(0, 160));
   }
 
+  // ---------- 12. แผ่นขั้นตอนสำรองข้อมูล (0.4.9 — UX v1.4 ก9): ไม่แนะนำ LINE · Android แนะนำ Google Drive ----------
+  // จำลองทั้งเครื่องที่เปิดเมนูแชร์พร้อมไฟล์ได้ (share) และเครื่องที่ดาวน์โหลดตรง (เช่น แท็บเล็ต Android 9 ที่ซันลอง 17 ธ.ค.)
+  for (const [k, ua] of [['android', UA.android], ['safari', UA.safari]]) for (const share of [true, false]) {
+    const ctx = await browser.newContext({ ...devices[k === 'android' ? 'Pixel 7' : 'iPhone 13'], userAgent: ua, locale: 'th-TH', timezoneId: 'Asia/Bangkok' });
+    await ctx.addInitScript(s => { if (s) { navigator.share = async () => {}; navigator.canShare = () => true; } else { navigator.canShare = () => false; } }, share);
+    const px = await ctx.newPage(); px.on('pageerror', e => errs.push(e.message));
+    await px.goto(URL + '#/data'); await px.waitForSelector('#restore-file');
+    await px.setInputFiles('#restore-file', 'test-data/testing-ledger.json'); await px.waitForSelector('#do-restore'); await px.click('#do-restore');
+    await px.goto(URL + '?b=1#/data'); await px.waitForSelector('#restore-file');
+    await px.click('main button:has-text("สำรองข้อมูล")'); await px.waitForSelector('#sheet .steps-box');
+    const t = await px.innerText('#sheet .steps-box');
+    const ok = !t.includes('LINE') && (k === 'android' ? t.includes('Google Drive') && (share || t.includes('ดาวน์โหลด')) : t.includes('บันทึกไปยังไฟล์'));
+    check(`แผ่นขั้นตอนสำรอง (${k} · ${share ? 'เมนูแชร์' : 'ดาวน์โหลดตรง'}): ไม่มีคำว่า LINE${k === 'android' ? ' · แนะนำ Google Drive' : ''} (0.4.9)`, ok, t.replace(/\n/g, ' / '));
+    await ctx.close();
+  }
+
   check('ไม่มีข้อผิดพลาดในหน้า', errs.length === 0, errs.join(' / '));
   console.log(`\nรวม ผ่าน ${pass} / ไม่ผ่าน ${fail}`);
   await browser.close();

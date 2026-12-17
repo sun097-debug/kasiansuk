@@ -81,10 +81,12 @@ main { flex: 1; padding: 8px 16px 24px; display: flex; flex-direction: column; g
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; }
 .big-money { font-size: 34px; font-weight: 600; line-height: 1.2; }
 .big-money .unit { font-size: 16px; font-weight: 400; margin-left: 6px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.4em, 1fr)); gap: 12px; }   /* 0.4.6: กว้างตามขนาดตัวอักษร (เดิม 140px) — ขยายตัวอักษรแล้วกล่องลงแถวเดียว ตัวเลขไม่ซ้อน */
-.tile { background: var(--bg); border: 1px solid var(--mint-border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; }   /* 0.4.6: กว้างตามขนาดตัวอักษร (เดิม 140px) — ขยายตัวอักษรแล้วกล่องลงแถวเดียว ตัวเลขไม่ซ้อน
+   0.4.9: เปลี่ยน grid → flex — กล่องแคบกว่าตัวเลขไม่ได้ (ตัวเลขไม่ตัดบรรทัด) ถ้าสองกล่องวางคู่กันไม่พอ กล่องลงแถวใหม่เอง
+   เดิม: กำไร/ขาดทุน 7 หลัก (และขาดทุน −999,999.99) ล้นกล่องและทับกล่อง % บนจอ 375–390 px */
+.tile { flex: 1 1 9.4em; background: var(--bg); border: 1px solid var(--mint-border); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
 .tile-label { font-size: 13px; color: var(--text-box); }
-.tile-value { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.tile-value { font-size: 21px; font-weight: 600; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
 .tile-sub { font-size: 12px; color: var(--text-box); }
 .tile.down { background: var(--down-bg); border-color: var(--down-border); }
 .tile.down .tile-label, .tile.down .tile-sub { color: var(--down-label); }

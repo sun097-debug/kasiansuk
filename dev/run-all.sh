@@ -14,7 +14,7 @@ for t in tests/test-*.js; do
   line=$(node "$t" | tail -1); echo "$t: $line"
   node "$t" >/dev/null || failed=1
 done
-for t in dev/e2e-ledger.js dev/e2e-principal.js dev/e2e-testing.js; do
+for t in dev/e2e-ledger.js dev/e2e-principal.js dev/e2e-testing.js dev/e2e-visual.js; do
   echo "== $t"
   out=$(node "$t" 2>&1); code=$?
   echo "$out" | grep -E "^ไม่ผ่าน|^รวม|Error" ; [ $code -ne 0 ] && failed=1
