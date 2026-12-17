@@ -184,6 +184,13 @@ const check = (name, ok, info = '') => { ok ? pass++ : fail++; console.log(`${ok
     await px.goto(URL); await px.waitForSelector('.install');
     const t = await px.innerText('.install');
     check(`กล่องแนะนำไอคอน (${k}): ${k === 'safari' ? 'พูดถึง Safari' : 'ไม่มีคำว่า Safari'}`, k === 'safari' ? t.includes('Safari') : !t.includes('Safari'), t.split('\n')[1]);
+    // 0.4.8: มีข้อมูลแล้ว → iPhone บอก "ข้อมูลไม่ตามไปที่ไอคอน" + "เสี่ยงข้อมูลหายน้อยกว่า" · Android ไม่บอกทั้งสองประโยค (ไอคอนกับ Chrome ใช้ข้อมูลชุดเดียวกัน — แท็บเล็ต 17 ธ.ค.)
+    await px.goto(URL + '#/data'); await px.waitForSelector('#restore-file');
+    await px.setInputFiles('#restore-file', 'test-data/testing-ledger.json'); await px.waitForSelector('#do-restore'); await px.click('#do-restore');
+    await px.goto(URL + '?d=1#/data'); await px.waitForSelector('.install');
+    const t2 = await px.innerText('.install'); const ios = k !== 'android';
+    check(`กล่องแนะนำไอคอน (${k}) มีข้อมูลแล้ว: ${ios ? 'บอก' : 'ไม่บอก'} "ไม่ตามไปที่ไอคอน" และ "เสี่ยงข้อมูลหายน้อยกว่า" (0.4.8)`,
+      ios === t2.includes('ไม่ตามไปที่ไอคอน') && ios === t2.includes('เสี่ยงข้อมูลหายน้อยกว่า') && t2.includes('เปิดง่ายเหมือนแอพ'), t2.replace(/\n/g, ' / ').slice(0, 160));
   }
 
   check('ไม่มีข้อผิดพลาดในหน้า', errs.length === 0, errs.join(' / '));
