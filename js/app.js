@@ -1,4 +1,4 @@
-// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
+// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.10 (เตือนตัวเลขที่น่าจะกรอกผิด) · 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
 // หน้าที่มีในรุ่นนี้: เริ่มใช้, หน้าหลัก (+ กราฟ + สรุปสมุด), เมนูบันทึก, บันทึกยอด/แก้, ยอดสิ้นปี,
 // จดเงินนำส่ง / จดการเปลี่ยนแผน / จดการออมเพิ่ม (ไม่ใช้คำนวณ), ประวัติ (ทุกประเภท + ตัวกรอง),
 // สำรองข้อมูล (สำรอง / กู้คืน / ข้อความสำคัญ)
@@ -6,7 +6,7 @@
 'use strict';
 const { BOX, compute, fmtMoney, fmtSigned, fmtPct, P, byDate, dayNum } = Calc;
 const { thaiDate, thaiDateShort, todayIso, defaultDataDate, moneyInput, groupDigits, MONTHS } = Forms;
-const VERSION = '0.4.9';
+const VERSION = '0.4.10';
 const app = document.getElementById('app');
 
 let state = null;          // ข้อมูลทั้งหมดในเครื่อง (null = ยังไม่เคยใช้)
@@ -228,10 +228,22 @@ function view(html, tab) {
   window.scrollTo(0, 0);
 }
 
+// ข้อความเตือนตัวเลขที่น่าจะกรอกผิด (0.4.10 — B-1) · yearEnd = กำลังกรอกยอดสิ้นปี
+function warnText(w, yearEnd) {
+  if (w.kind === 'same') return `ยอดเงินเท่ากับเงินต้นรวมพอดี — ช่อง "ยอดเงิน" ต้องใช้${yearEnd ? 'ยอดรวมทั้งหมด (เงินต้น + ผลประโยชน์)' : 'ตัวเลข "รวมเงินทั้งสิ้น"'} ไม่ใช่เงินต้นรวม`;
+  const cmp = `${BOX[w.box]} · เงินต้น: วันที่ ${thaiDate(w.date)} = ${fmtMoney(w.now)} บาท, สิ้นปี ${be(w.year)} = ${fmtMoney(w.base)} บาท`;
+  return w.kind === 'negative'
+    ? `เงินที่ส่งเข้าไปติดลบ ซึ่งปกติไม่ควรเกิดขึ้น ตรวจว่าเลขตกหรือเกินไปหรือไม่ (${cmp})`
+    : `เงินต้นเพิ่มขึ้นมากผิดปกติ ตรวจว่ามีเลขศูนย์เกินหรือตกไปหรือไม่ (${cmp})`;
+}
+// กล่องเตือนรวม + ปุ่มยืนยันปุ่มเดียว
+const warnBox = (texts, btnId) => (texts && texts.length ? `<div class="warn-box" role="alert" tabindex="-1">${texts.map(t => `<p>${esc(t)}</p>`).join('')}
+  <p>ตรวจกับ My GPF อีกครั้ง ถ้าถูกแล้วกดยืนยัน</p><button type="button" class="btn btn-primary" id="${btnId}">ยืนยันบันทึก</button></div>` : '');
+
 // =====================================================================
 // เริ่มใช้ (F-01, AC-01, AC-03, AC-24)
 // =====================================================================
-function renderStart(errors = {}) {
+function renderStart(errors = {}, warns = []) {
   const dr = draft || {};
   view(`<header class="app-head"><div class="brand">${LOGO(50, 52)}<div><span class="brand-name">เกษียณสุข</span><span class="brand-sub">สมุดบันทึกเงิน กบข. ของคุณ</span></div></div>${SUN_ART()}</header>
   <main>
@@ -251,22 +263,27 @@ function renderStart(errors = {}) {
         ${moneyField('pm', `${BOX.pm} · เงินต้น`, dr.pm || '', errors.pm, 'กรอกเฉพาะบรรทัดเงินต้น ไม่ใช่ผลประโยชน์', 'ข้ามได้')}
         ${moneyField('pg', `${BOX.pg} · เงินต้น`, dr.pg || '', errors.pg, null, 'ข้ามได้')}
         <p class="hint" style="margin:0">เงินต้นกรอกครบทั้ง 2 ช่อง หรือเว้นทั้ง 2 ช่องไว้เติมทีหลังก็ได้</p>
+        ${warnBox(warns, 'confirm-start')}
         <button type="submit" class="btn btn-primary">บันทึกและไปหน้าหลัก</button>
       </form>
     </section>
     <p class="small" style="text-align:center;margin:0">มีไฟล์สำรองอยู่แล้ว? <a href="#/data">กู้คืนจากไฟล์สำรอง</a></p>
   </main>`, null);
   bindHelp(); bindInstall();
-  app.querySelector('#start-form').addEventListener('submit', e => {
-    e.preventDefault();
-    draft = readForm(e.target);
+  const form = app.querySelector('#start-form');
+  const submit = seen => {
+    draft = readForm(form);
     // ใช้ข้อมูลเดิมถ้ามี (เช่น มียอดสิ้นปีแล้วแต่ลบยอดเงินหมด) ไม่เริ่มใหม่ทับ
     const next = state ? clone(state) : Store.emptyState(nowStamp());
     const r = Forms.checkBalance(next, draft, { today: today() });
     if (Object.keys(r.errors).length) { renderStart(r.errors); focusFirstError(); return; }
+    const texts = r.warnings.map(w => warnText(w));
+    if (texts.length && texts.join() !== seen) { renderStart({}, texts); focusFirstError(); return; }
     next.records.push(r.rec); changed(next);
     if (persist(next, 'บันทึกแล้ว')) { draft = null; go('#/home'); }
-  });
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); submit(null); });
+  const cs = app.querySelector('#confirm-start'); if (cs) cs.addEventListener('click', () => submit(warns.join()));
 }
 
 // =====================================================================
@@ -311,12 +328,14 @@ function renderHome() {
       : `<span class="tile-why">${esc(yf.pctWhy)}</span>`;
     const pctDown = yf.pct != null && fmtPct(yf.pct).startsWith('−');
     const diff = L.v - yf.base.v;
+    const odd = Forms.oddYear(yf);   // 0.4.10 (B-1)
     yearCard = `
       <div class="tiles">
         <div class="tile${loss ? ' down' : ''}"><span class="tile-label">${loss ? 'ขาดทุน' : 'กำไร'}${yw}</span>
           <span class="tile-value">${signed(p, fmtMoney(p))}</span><span class="tile-sub">บาท${note ? ' · <span class="tag tag-warn">อาจสูงเกินจริง</span>' : ''}</span></div>
         <div class="tile${pctDown ? ' down' : ''}"><span class="tile-label">ผลตอบแทน${yw}</span>${pctTile}</div>
       </div>
+      ${odd ? `<div class="note-line" id="odd-year">${odd === 'negative' ? 'เงินที่ส่งเข้าไปติดลบ ซึ่งปกติไม่ควรเกิดขึ้น' : 'ผลตอบแทนสูงหรือต่ำผิดปกติ'} — ตรวจตัวเลขที่กรอก: <a href="#/record/balance/${L.date}">ยอดล่าสุด</a> · <a href="#/record/yearend/${yf.base.year || Y - 1}">ยอดสิ้นปี ${be(Y - 1)}</a></div>` : ''}
       ${note ? `<a class="note-line" href="#/record/balance/${L.date}">เงินต้นอาจยังไม่รวมเงินนำส่งรอบล่าสุด (ไม่เปลี่ยนตั้งแต่ ${thaiDate(note.sameSince)}) — แตะเพื่อแก้เงินต้น</a>` : ''}
       <button type="button" class="link-btn link-end" data-help="pct">% นี้คิดอย่างไร</button>
       <div class="split">
@@ -468,8 +487,7 @@ function renderBalance(editDate, errors = {}, extra = {}) {
       ${editing ? '' : '<p class="note-line" id="principal-hint" role="status" hidden></p>'}
       ${moneyField('pm', `${BOX.pm} · เงินต้น`, dr.pm, errors.pm, 'กรอกเฉพาะบรรทัดเงินต้น ไม่ใช่ผลประโยชน์')}
       ${moneyField('pg', `${BOX.pg} · เงินต้น`, dr.pg, errors.pg)}
-      ${extra.drop ? `<div class="warn-box" role="alert" tabindex="-1"><p>เงินต้นรวม ${fmtMoney(extra.drop.now)} บาท น้อยกว่าครั้งก่อน (${thaiDate(extra.drop.vs)}: ${fmtMoney(extra.drop.prev)} บาท) ตรวจกับ My GPF อีกครั้ง ถ้าถูกแล้วกดยืนยัน</p>
-         <button type="button" class="btn btn-primary" id="confirm-drop">ยืนยันบันทึก</button></div>` : ''}
+      ${warnBox(extra.warns, 'confirm-drop')}
       <div class="field"><label for="f-note">บันทึกเพิ่มเติม <span class="opt">ไม่บังคับ</span></label>
         <textarea id="f-note" name="note" rows="2" placeholder="เช่น เหตุผลที่บันทึก">${esc(dr.note)}</textarea></div>
       <button type="submit" class="btn btn-primary">${editing ? 'บันทึกการแก้ไข' : 'บันทึก'}</button>
@@ -488,17 +506,19 @@ function renderBalance(editDate, errors = {}, extra = {}) {
     const pn = form.querySelector('#prefill-note'); if (pn) pn.hidden = !!h;
   };
   if (hintBox) { form.querySelectorAll('select, #f-pm, #f-pg').forEach(el => el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', updateHint)); updateHint(); }
-  const submit = (confirmDrop) => {
+  const submit = (seen) => {   // seen = คำเตือนที่ผู้ใช้เห็นแล้วกดยืนยัน — แก้ตัวเลขจนคำเตือนเปลี่ยน ต้องเตือนใหม่
     const f = readForm(form); f._prefill = prefillFrom; draft = f;
     const r = Forms.checkBalance(state, f, { editing: editing ? editing.date : null, today: today() });
     if (Object.keys(r.errors).length) { renderBalance(editDate, r.errors, { duplicateOf: r.duplicateOf }); focusFirstError(); return; }
-    if (r.principalDrop && !confirmDrop) { renderBalance(editDate, {}, { drop: r.principalDrop }); focusFirstError(); return; }
+    const texts = r.warnings.map(w => warnText(w)), pd = r.principalDrop;
+    if (pd) texts.push(`เงินต้นรวม ${fmtMoney(pd.now)} บาท น้อยกว่าครั้งก่อน (${thaiDate(pd.vs)}: ${fmtMoney(pd.prev)} บาท)`);
+    if (texts.length && texts.join() !== seen) { renderBalance(editDate, {}, { warns: texts }); focusFirstError(); return; }
     const q = Forms.principalQuestion(state, r.rec, editing ? editing.date : null);
     if (q) return askPrincipal(q, () => saveBalance(r.rec, editing, Forms.nextPayDay(r.rec.date)));
     saveBalance(r.rec, editing);
   };
-  form.addEventListener('submit', e => { e.preventDefault(); submit(false); });
-  const cd = app.querySelector('#confirm-drop'); if (cd) cd.addEventListener('click', () => submit(true));
+  form.addEventListener('submit', e => { e.preventDefault(); submit(null); });
+  const cd = app.querySelector('#confirm-drop'); if (cd) cd.addEventListener('click', () => submit(extra.warns.join()));
 }
 // F-09: ถามตอนบันทึกยอดใหม่ เมื่อเงินต้นไม่ทันสมัย — ปุ่ม "แก้เงินต้น" / "ไว้ทีหลัง"
 function askPrincipal(q, later) {
@@ -540,31 +560,33 @@ function renderYearEnd(editYear, errors = {}, extra = {}, defYear) {
       ${moneyField('pm', `${BOX.pm} · เงินต้น`, dr.pm, errors.pm)}
       ${moneyField('pg', `${BOX.pg} · เงินต้น`, dr.pg, errors.pg)}
       <p class="hint" style="margin:0">ปีที่แล้วยังไม่ได้เป็นสมาชิก กบข.? กรอก 0 ทุกช่อง</p>
-      ${extra.notDec ? `<div class="warn-box" role="alert" tabindex="-1"><p>ยอดสิ้นปีมักลงวันที่ปลาย ธ.ค. ตรวจวันที่อีกครั้ง ถ้าถูกแล้วกดยืนยัน</p><button type="button" class="btn btn-primary" id="confirm-ye">ยืนยันบันทึก</button></div>` : ''}
+      ${warnBox(extra.warns, 'confirm-ye')}
       <button type="submit" class="btn btn-primary">${editing ? 'บันทึกการแก้ไข' : 'บันทึก'}</button>
     </form></section></main>`, 'record');
   bindHelp();
   const form = app.querySelector('#ye-form');
   // เปลี่ยนวันที่แล้วหัวหน้าเปลี่ยนตามปี
   form.querySelector('#date-y').addEventListener('change', e => { if (!editing) app.querySelector('.page-head h1').textContent = `ยอดสิ้นปี ${e.target.value}`; });
-  const submit = (okNotDec, okZero) => {
+  const submit = (seen, okZero) => {
     draft = readForm(form);
     const r = Forms.checkYearEnd(state, draft, { editingYear: editing ? editing.year : null, today: today() });
     if (Object.keys(r.errors).length) { renderYearEnd(editYear, r.errors, { duplicateOf: r.duplicateOf }, defYear); focusFirstError(); return; }
-    if (r.notDecember && !okNotDec) { renderYearEnd(editYear, {}, { notDec: true }, defYear); focusFirstError(); return; }
+    const texts = r.warnings.map(w => warnText(w, true));
+    if (r.notDecember) texts.unshift('ยอดสิ้นปีมักลงวันที่ปลาย ธ.ค. ตรวจวันที่อีกครั้ง');
+    if (texts.length && texts.join() !== seen) { renderYearEnd(editYear, {}, { warns: texts }, defYear); focusFirstError(); return; }
     if (r.allZero && !okZero) {
       return openSheet(`<h2>ปี ${be(r.ye.year)} ยังไม่ได้เป็นสมาชิก กบข. ใช่ไหม</h2>
         <p style="margin:0">แอพจะแสดงกำไรและเงินที่ส่งเข้าไปปีนี้ แต่ยังคิด % ให้ไม่ได้ในปีแรก</p>
         <div class="btn-row"><button type="button" class="btn btn-primary" id="z-yes">ใช่</button><button type="button" class="btn btn-soft" data-close>ไม่ใช่ แก้ตัวเลข</button></div>`,
-        sh => sh.querySelector('#z-yes').addEventListener('click', () => { closeSheet(); submit(true, true); }));
+        sh => sh.querySelector('#z-yes').addEventListener('click', () => { closeSheet(); submit(texts.join(), true); }));
     }
     const next = clone(state);
     if (editing) next.yearEnds = next.yearEnds.filter(e => e.year !== editing.year);
     next.yearEnds.push(r.ye); next.yearEnds.sort((a, b) => a.year - b.year); changed(next);
     if (persist(next, editing ? 'แก้แล้ว ตัวเลขทุกจุดคำนวณใหม่แล้ว' : 'บันทึกยอดสิ้นปีแล้ว')) { draft = null; go(editing ? `#/history/y/${r.ye.year}` : '#/home'); }
   };
-  form.addEventListener('submit', e => { e.preventDefault(); submit(false, false); });
-  const cy = app.querySelector('#confirm-ye'); if (cy) cy.addEventListener('click', () => submit(true, false));
+  form.addEventListener('submit', e => { e.preventDefault(); submit(null, false); });
+  const cy = app.querySelector('#confirm-ye'); if (cy) cy.addEventListener('click', () => submit(extra.warns.join(), false));
 }
 
 // =====================================================================

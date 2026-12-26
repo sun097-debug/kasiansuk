@@ -88,5 +88,22 @@ eq('F07', 'ใกล้เที่ยงคืน (23:59 และ 00:01) ใ�
 eq('F07', 'วันที่ที่เติมไว้ผ่านกติกาวันที่ (ไม่ใช่วันในอนาคต)',
    (() => { const iso = F.defaultDataDate(at(2026, 11, 20)), [y, m, d] = iso.split('-'); return F.checkDate(String(+d), String(+m), String(+y + 543), TODAY).ok; })(), true);
 
+// F08 ตัวเลขที่น่าจะกรอกผิด (0.4.10 — B-1)
+{ const YE = { year: 2025, date: '2025-12-31', v: b(800000), pm: b(300000), pg: b(300000) };
+  const R = (v, pm, pg) => ({ date: '2026-12-15', v: b(v), pm: pm == null ? null : b(pm), pg: pg == null ? null : b(pg) });
+  const S = { records: [], yearEnds: [YE] }, k = ws => ws.map(w => w.kind + (w.box ? ':' + w.box : ''));
+  eq('F08', 'กรอกถูก → ไม่เตือน', k(F.balanceWarnings(S, R(850000, 315000, 315000))), []);
+  eq('F08', 'เลขศูนย์ตกช่องเดียว → เงินที่ส่งเข้าไปติดลบ', k(F.balanceWarnings(S, R(850000, 31500, 315000))), ['negative:pm']);
+  eq('F08', 'เงินต้นเท่าสิ้นปีก่อน → ไม่เตือน', k(F.balanceWarnings(S, R(850000, 300000, 300000))), []);
+  eq('F08', 'เลขศูนย์เกินช่องเดียว → เตือน / 5 เท่าพอดี → ไม่เตือน', [k(F.balanceWarnings(S, R(850000, 315000, 3150000))), k(F.balanceWarnings(S, R(3000000, 1500000, 315000)))], [['big:pg'], []]);
+  eq('F08', 'ยอดเงิน = เงินต้นรวม → เตือน', k(F.balanceWarnings(S, R(630000, 315000, 315000))), ['same']);
+  eq('F08', 'ข้ามเงินต้น / ไม่มียอดสิ้นปี → ไม่เตือน', [k(F.balanceWarnings(S, R(850000))), k(F.balanceWarnings({ records: [], yearEnds: [] }, R(850000, 1, 2)))], [[], []]);
+  const T = { records: [R(850000, 31500, 315000)], yearEnds: [] };
+  eq('F08', 'กรอกยอดสิ้นปีทีหลัง → จับเงินต้นของรายการล่าสุดที่ตกศูนย์', k(F.yearEndWarnings(T, YE)), ['negative:pm']);
+  eq('F08', 'ยอดสิ้นปีใส่เงินต้นรวมในช่องยอดเงิน → เตือน', k(F.yearEndWarnings({ records: [R(850000, 315000, 315000)], yearEnds: [] }, Object.assign({}, YE, { v: b(600000) }))), ['same']);
+  eq('F08', 'สมาชิกใหม่ ยอดสิ้นปี 0 ทุกช่อง → ไม่เตือน', k(F.yearEndWarnings({ records: [R(9000, 4000, 4000)], yearEnds: [] }, { year: 2025, date: '2025-12-31', v: 0, pm: 0, pg: 0 })), []);
+  const yf = (pct, m = 1, g = 1) => ({ ok: true, pct, contributed: { m, g } });
+  eq('F08', 'หน้าหลัก: 34.69% ปกติ / 50% พอดีไม่เตือน / 50.01% / −51% / ติดลบมาก่อน / ไม่มี %', [yf(34.69), yf(50), yf(50.01), yf(-51), yf(90, -1), yf(null), { ok: false }].map(F.oddYear), [null, null, 'pct', 'pct', 'negative', null, null]); }
+
 console.log(rows.join('\n')); console.log(`\nรวม ผ่าน ${pass} / ไม่ผ่าน ${fail}`);
 if (fail) process.exitCode = 1;

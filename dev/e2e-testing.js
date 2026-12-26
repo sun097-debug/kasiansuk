@@ -213,6 +213,32 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   check('AC-19', 'เติมยอดสิ้นปี 2569 แล้ว → กำไรปีนี้ (2570) 1,000.00 · เงินที่ส่งเข้าไป 0.00', has(await y.innerText('.tiles'), ['กำไรปีนี้', '1,000.00']) && /เงินที่ส่งเข้าไปปีนี้\s*0\.00/.test(t));
 
   // =====================================================================
+  // 6ข. ตัวเลขที่น่าจะกรอกผิด (0.4.10 — B-1) เดินตามเหตุการณ์ของผู้ร่วม A ด้วยตัวเลขสมมติ
+  // =====================================================================
+  const w = await newPage('2026-12-16');
+  const fill = async (v, pm, pg) => { await w.fill('#f-v', v); await w.fill('#f-pm', pm); await w.fill('#f-pg', pg); };
+  const box = () => w.innerText('.warn-box').catch(() => '');
+  await go(w, '#/start', '#start-form');
+  await fill('630000', '315000', '315000'); await submit(w, '#start-form');
+  check('B-1', 'เริ่มใช้: ยอดเงิน = เงินต้นรวม → เตือน ยังไม่บันทึก', (await box()).includes('รวมเงินทั้งสิ้น') && await w.evaluate(() => !localStorage.getItem('kasiansuk.data')));
+  await fill('850000', '31500', '315000'); await submit(w, '#start-form'); await w.waitForSelector('.big-money');
+  await go(w, '#/record/yearend', '#ye-form'); await fill('600000', '300000', '300000'); await submit(w, '#ye-form');
+  let bx = await box();
+  check('B-1', 'ยอดสิ้นปี: เตือนทั้งยอดเงิน = เงินต้นรวม และเงินที่ส่งเข้าไปติดลบ', has(bx, ['เงินต้น + ผลประโยชน์', 'ติดลบ', '31,500.00']), bx.slice(0, 80));
+  await fill('800000', '300000', '300000'); await w.click('#confirm-ye'); await w.waitForTimeout(250); bx = await box();
+  check('B-1', 'แก้ตัวเลขแล้วกดยืนยันปุ่มเดิม → เตือนใหม่เฉพาะที่ยังเหลือ', bx.includes('ติดลบ') && !bx.includes('ผลประโยชน์)'), bx.slice(0, 80));
+  await w.click('#confirm-ye'); await w.waitForSelector('.tiles');
+  check('B-1', 'ยืนยันแล้วบันทึกได้ + หน้าหลักเตือนเงินที่ส่งเข้าไปติดลบ', (await w.innerText('#odd-year')).includes('ติดลบ'));
+  await w.click('#odd-year a >> nth=0'); await w.waitForSelector('#bal-form');
+  await submit(w, '#bal-form'); check('B-1', 'แก้ยอด: ยังผิดอยู่ → เตือนติดลบ', (await box()).includes('ติดลบ'));
+  await w.fill('#f-pm', '3150000'); await submit(w, '#bal-form'); check('B-1', 'เลขศูนย์เกิน → เตือน', (await box()).includes('เลขศูนย์เกิน'));
+  await w.fill('#f-pm', '315000'); await submit(w, '#bal-form');
+  await go(w, '#/home', '.tiles'); check('B-1', 'แก้ถูกแล้ว → กำไร 20,000.00 ไม่มีคำเตือน', !(await w.$('#odd-year')) && (await w.innerText('.tiles')).includes('20,000.00'));
+  await go(w, '#/record/yearend/2025', '#ye-form'); await w.fill('#f-v', '500000'); await submit(w, '#ye-form'); await go(w, '#/home', '.tiles');
+  const oddText = await w.innerText('#odd-year').catch(() => '');
+  check('B-1', 'ผลตอบแทนเกิน 50% → หน้าหลักเตือน', oddText.includes('ผิดปกติ'), oddText);
+
+  // =====================================================================
   // 7. การเชื่อมต่อ (AC-23, AC-35) — ทุกหน้าในชุดนี้ติดต่อแค่ที่อยู่ของแอพ
   // =====================================================================
   const outside = [...new Set(requests.filter(u => !u.startsWith(ORIGIN + '/') && !u.startsWith('data:') && !u.startsWith('blob:')))];

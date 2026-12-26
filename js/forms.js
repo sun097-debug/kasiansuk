@@ -70,6 +70,37 @@ function parsePrincipal(pmText, pgText, required) {
   return { errors, pm: a.ok ? a.value : null, pg: b.ok ? b.value : null };
 }
 
+// ---------- ตัวเลขที่น่าจะกรอกผิด (0.4.10 — ปัญหา B-1 จาก Beta, ซันอนุมัติ 26 ธ.ค.) ----------
+// ทุกข้อเตือนอย่างเดียว ผู้ใช้ยืนยันบันทึกได้; ไม่เปลี่ยนการคำนวณ
+const BIG_TIMES = 5;    // เงินต้นช่องใดช่องหนึ่งมากกว่าสิ้นปีก่อนเกินกี่เท่า → อาจมีเลขศูนย์เกิน (ตัวเลขที่ตั้งเอง)
+const PCT_ODD = 50;     // ผลตอบแทนปีนี้เกิน ±50% → เตือนบนหน้าหลัก (ตัวเลขที่ตั้งเอง; แผนหุ้นไทยเคยได้ 34.69% ต้นปีถึง 16 ส.ค. 2569)
+const sameAsPrincipal = x => x.pm != null && x.v > 0 && x.v === x.pm + x.pg;
+// เทียบเงินต้นของรายการ rec กับยอดสิ้นปีก่อน ye ทีละช่อง
+function comparePrincipal(rec, ye) {
+  const out = [];
+  if (!rec || !ye || rec.pm == null) return out;
+  for (const box of ['pm', 'pg']) {
+    if (rec[box] < ye[box]) out.push({ kind: 'negative', box, now: rec[box], base: ye[box], year: ye.year, date: rec.date });
+    else if (ye[box] > 0 && rec[box] > ye[box] * BIG_TIMES) out.push({ kind: 'big', box, now: rec[box], base: ye[box], year: ye.year, date: rec.date });
+  }
+  return out;
+}
+function balanceWarnings(state, rec) {
+  const ye = (state.yearEnds || []).find(e => e.year === +rec.date.slice(0, 4) - 1);
+  return (sameAsPrincipal(rec) ? [{ kind: 'same' }] : []).concat(comparePrincipal(rec, ye));
+}
+// ผู้ใช้ใหม่กรอกยอดปัจจุบันก่อนยอดสิ้นปี → ตรวจตอนกรอกยอดสิ้นปีด้วย (เทียบกับรายการล่าสุดของปีถัดไปที่มีเงินต้น)
+function yearEndWarnings(state, ye) {
+  const recs = Calc.byDate(state.records).filter(r => r.pm != null && +r.date.slice(0, 4) === ye.year + 1);
+  return (sameAsPrincipal(ye) ? [{ kind: 'same' }] : []).concat(comparePrincipal(recs[recs.length - 1], ye));
+}
+// หน้าหลัก: 'negative' = เงินที่ส่งเข้าไปติดลบ / 'pct' = ผลตอบแทนเกิน ±50% / null = ปกติ
+function oddYear(yf) {
+  if (!yf || !yf.ok) return null;
+  if (yf.contributed.m < 0 || yf.contributed.g < 0) return 'negative';
+  return yf.pct != null && Math.abs(yf.pct) > PCT_ODD ? 'pct' : null;
+}
+
 // ---------- บันทึกยอด / แก้รายการ (F-01, F-02, AC-04, AC-06, AC-07, F-09) ----------
 // f = { d, m, y, v, pm, pg, note } เป็นข้อความจากช่องกรอก; editing = วันที่ของรายการที่กำลังแก้ (หรือ null)
 function checkBalance(state, f, { editing = null, today }) {
@@ -88,7 +119,7 @@ function checkBalance(state, f, { editing = null, today }) {
     const prev = before[before.length - 1];
     if (prev && Calc.P(rec) < Calc.P(prev)) principalDrop = { vs: prev.date, prev: Calc.P(prev), now: Calc.P(rec) };
   }
-  return { errors: {}, rec, principalDrop };
+  return { errors: {}, rec, principalDrop, warnings: balanceWarnings(state, rec) };
 }
 
 // ---------- คำถามเงินต้น F-09 (0.4.3 — ซันตัดสิน 22 พ.ย.: ไม่รีบถาม ไม่ถามทุกวัน) ----------
@@ -139,7 +170,7 @@ function checkYearEnd(state, f, { editingYear = null, today }) {
   const ye = { year, date: dt.iso, v: v.value, pm: p.pm, pg: p.pg };
   const dup = state.yearEnds.find(e => e.year === year && e.year !== editingYear);
   if (dup) return { errors: { date: `มียอดสิ้นปี ${year + 543} แล้ว` }, duplicateOf: year };
-  return { errors: {}, ye,
+  return { errors: {}, ye, warnings: yearEndWarnings(state, ye),
            notDecember: dt.iso.slice(5, 7) !== '12',                 // เตือน แต่บันทึกได้
            allZero: ye.v === 0 && ye.pm === 0 && ye.pg === 0 };      // ถามยืนยันสมาชิกใหม่ 1 ครั้ง
 }
@@ -242,6 +273,6 @@ function latestLedger(state, type, today) {
   return xs.length ? xs[xs.length - 1] : null;
 }
 
-return { MONTHS, thaiDate, thaiDateShort, todayIso, defaultDataDate, DATA_LAG_DAYS, parseMoney, moneyInput, groupDigits, checkDate, checkBalance, principalQuestion, principalHint, missedRounds, nextPayDay, checkYearEnd,
+return { oddYear, balanceWarnings, yearEndWarnings, MONTHS, thaiDate, thaiDateShort, todayIso, defaultDataDate, DATA_LAG_DAYS, parseMoney, moneyInput, groupDigits, checkDate, checkBalance, principalQuestion, principalHint, missedRounds, nextPayDay, checkYearEnd,
          parsePct, mixTotal, liveSaving, liveMixPart, checkDeposit, checkPlan, checkSaving, latestLedger };
 });
