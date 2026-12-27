@@ -44,11 +44,11 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   const a = await newPage('2026-12-16');
   await go(a, '#/start', '#start-form');
   const imp = await a.$$eval('.important li', l => l.map(x => x.innerText.trim()));
-  check('AC-24', 'หน้าเริ่มใช้แสดงข้อความสำคัญ 3 ข้อก่อนกรอก', imp.length === 3 && has(imp.join('|'), ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'ข้อมูลอยู่ในเครื่องคุณเท่านั้น']), JSON.stringify(imp));
+  check('AC-24', 'หน้าเริ่มใช้แสดงข้อความสำคัญ 3 ข้อก่อนกรอก', imp.length === 3 && has(imp.join('|'), ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'อยู่ในเครื่องคุณเท่านั้น']), JSON.stringify(imp));
   check('AC-03', 'หน้าเริ่มใช้: วันที่เติมไว้ 2 วันก่อน (14 ธ.ค.) + คำช่วย "ไม่ใช่วันที่กรอก"', (await formDate(a)) === '2026-12-14' && (await a.innerText('#start-form')).includes('ไม่ใช่วันที่กรอก'), await formDate(a));
   await go(a, '#/data', '#restore-file');
   const impData = await a.$$eval('main ul li', l => l.map(x => x.innerText.trim()));
-  check('AC-24', 'เปิดดูข้อความสำคัญซ้ำได้ในหน้าสำรองข้อมูล (3 ข้อ + อีก 2 ข้อ)', has(impData.join('|'), ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'ข้อมูลอยู่ในเครื่องคุณเท่านั้น', 'กรอกเองจาก My GPF', 'ใช้ประกอบการตัดสินใจเท่านั้น']));
+  check('AC-24', 'เปิดดูข้อความสำคัญซ้ำได้ในหน้าสำรองข้อมูล (3 ข้อ + อีก 2 ข้อ)', has(impData.join('|'), ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'อยู่ในเครื่องคุณเท่านั้น', 'กรอกเองจาก My GPF', 'ใช้ประกอบการตัดสินใจเท่านั้น']));
   // สมาชิกใหม่: ยอดแรก 52,000 (เงินต้น 25,000 / 25,000)
   await go(a, '#/start', '#start-form');
   await a.fill('#f-v', '52000'); await a.fill('#f-pm', '25000'); await a.fill('#f-pg', '25000'); await submit(a, '#start-form'); await a.waitForSelector('.big-money');

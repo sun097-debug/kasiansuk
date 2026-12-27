@@ -1,4 +1,4 @@
-// หน้าจอของแอพเกษียณสุข — รุ่น 0.4.10 (เตือนตัวเลขที่น่าจะกรอกผิด) · 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
+// หน้าจอของแอพเกษียณสุข — รุ่น 0.5.0 (ชื่อสมุดเกษียณสุข + สโลแกน + โลโก้ R2 + ข้อความชี้แจงใหม่) · 0.4.10 (เตือนตัวเลขที่น่าจะกรอกผิด) · 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
 // หน้าที่มีในรุ่นนี้: เริ่มใช้, หน้าหลัก (+ กราฟ + สรุปสมุด), เมนูบันทึก, บันทึกยอด/แก้, ยอดสิ้นปี,
 // จดเงินนำส่ง / จดการเปลี่ยนแผน / จดการออมเพิ่ม (ไม่ใช้คำนวณ), ประวัติ (ทุกประเภท + ตัวกรอง),
 // สำรองข้อมูล (สำรอง / กู้คืน / ข้อความสำคัญ)
@@ -6,7 +6,7 @@
 'use strict';
 const { BOX, compute, fmtMoney, fmtSigned, fmtPct, P, byDate, dayNum } = Calc;
 const { thaiDate, thaiDateShort, todayIso, defaultDataDate, moneyInput, groupDigits, MONTHS } = Forms;
-const VERSION = '0.4.10';
+const VERSION = '0.5.0';
 const app = document.getElementById('app');
 
 let state = null;          // ข้อมูลทั้งหมดในเครื่อง (null = ยังไม่เคยใช้)
@@ -28,9 +28,9 @@ const triDown = c => `<svg width="12" height="10" viewBox="0 0 12 10" aria-hidde
 // ขึ้น/ลง บอก 3 ทาง: สามเหลี่ยม + เครื่องหมาย + สี (UX 5.8) — ศูนย์ไม่มีสามเหลี่ยม
 const signed = (s, txt) => s > 0 ? `<span class="up num">${triUp('#1F7A4D')} ${txt}</span>` : s < 0 ? `<span class="down-t num">${triDown('#B2413A')} ${txt}</span>` : `<span class="num">${txt}</span>`;
 
+// โลโก้ R2 Refined (แบรนด์อนุมัติ 27 ธ.ค. 2569) — ต้องตรงกับ icons/icon.svg เสมอ (ตรวจใน tests/test-brand.js)
 const LOGO = (w = 42, h = 44, label = true) => `<svg width="${w}" height="${h}" viewBox="0 0 42 44" ${label ? 'role="img" aria-label="โลโก้สมุดเกษียณสุข"' : 'aria-hidden="true"'}>
-  <rect x="6" y="4" width="28" height="36" rx="6" fill="#CFE9DC"></rect><rect x="10" y="4" width="3" height="36" fill="#B2DCC7"></rect>
-  <circle cx="24" cy="18" r="6" fill="#FFC9AE"></circle><ellipse cx="22" cy="31" rx="7" ry="3.5" fill="#8FCFB1" transform="rotate(-20 22 31)"></ellipse></svg>`;
+  <rect x="6" y="4" width="28" height="36" rx="6" fill="#A4DFD6"></rect><rect x="10" y="4" width="3" height="36" fill="#53ACAB"></rect><circle cx="24" cy="18" r="6" fill="#FFA883"></circle><path fill="#398F7F" d="M15.6 34.9 Q16.4 25.1 29.6 26.35 Q28 38 15.6 34.9Z"/><path fill="#A4DFD6" d="M15.6 34.9 Q20 30.1 26.5 28.4 Q20.9 31.1 17 35Z"/></svg>`;
 // พระอาทิตย์ + เมฆฟ้า 2 ก้อน (แทนใบไม้ — ซันยืนยัน 20 พ.ย. 2569)
 const cloud = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><circle cx="10" cy="10" r="8"></circle><circle cx="20" cy="7" r="10"></circle><circle cx="30" cy="11" r="7"></circle><rect x="4" y="10" width="30" height="8" rx="4"></rect></g>`;
 // ---------- ภาพหัวหน้าหลักตามฤดูของไทย (0.4.2 — ซันเสนอ 22 พ.ย.: ลูกเล่นให้ผู้ใช้รู้สึกสนุก มีความสุข) ----------
@@ -65,7 +65,18 @@ const SUN_ART = () => `<svg class="art" width="78" height="56" viewBox="0 0 78 5
 const SPROUT = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" class="sprout"><path d="M9 17 V9" stroke="#62B48C" stroke-width="2" stroke-linecap="round"></path><path d="M9 10 C9 5 5 3 2 4 C2 8 5 10 9 10z" fill="#8FCFB1"></path><path d="M9 9 C9 4 13 2 16 3 C16 7 13 9 9 9z" fill="#76BF9C"></path></svg>`;
 const BACK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';
 
-const IMPORTANT_3 = ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'ข้อมูลอยู่ในเครื่องคุณเท่านั้น ไม่ส่งออกไปที่ใด'];
+// ชื่อแบ่งบรรทัดได้เฉพาะหลังคำว่า "สมุด" (จอแคบ / ขยายตัวอักษร)
+const BRAND = '<span class="brand-name"><span>สมุด</span><span>เกษียณสุข</span></span><span class="brand-sub">เข้าใจเงิน วางแผนชีวิต</span>';
+const IMPORTANT_3 = ['ไม่ใช่คำแนะนำการลงทุน', 'ไม่ใช่บริการทางการของ กบข.', 'ข้อมูลเงินที่คุณกรอกอยู่ในเครื่องคุณเท่านั้น แอพไม่ส่งออกไปที่ใด'];
+// ข้อความชี้แจงฉบับเต็ม (O-8) — จากฝั่งแบรนด์ 19 ธ.ค. 2569 เปลี่ยนชื่อเป็นสมุดเกษียณสุข
+const ABOUT = [
+  'สมุดเกษียณสุขจัดทำเป็นการส่วนตัวโดยข้าราชการที่เป็นสมาชิก กบข. เพื่อแบ่งปันความรู้และเครื่องมือสำหรับการเตรียมตัวเกษียณ ไม่ใช่ช่องทางทางการ และไม่ได้รับการรับรองจาก กบข. หรือหน่วยงานต้นสังกัด',
+  'เนื้อหาและเครื่องมือมีวัตถุประสงค์เพื่อการศึกษาและประกอบการพิจารณาด้วยตนเอง ไม่ใช่คำแนะนำการลงทุนเฉพาะบุคคล โปรดศึกษาข้อมูลเพิ่มเติมก่อนตัดสินใจ',
+  'แอพนี้ไม่ได้เชื่อมต่อกับบัญชี My GPF โดยตรง ข้อมูลเงินที่ใช้คำนวณมาจากการกรอกของคุณ และจัดเก็บไว้ในอุปกรณ์ที่คุณใช้งาน แอพไม่ส่งข้อมูลเงินที่คุณกรอกไปยังผู้จัดทำ',
+  'ผลการคำนวณบางรายการเป็นค่าประมาณและอาจแตกต่างจากข้อมูลใน My GPF กรุณาตรวจสอบข้อมูลจากช่องทางทางการเมื่อต้องการใช้อ้างอิง',
+  'โปรดสำรองข้อมูลเป็นระยะ เนื่องจากการลบข้อมูลเว็บไซต์ การลบแอพ หรือการเปลี่ยนอุปกรณ์อาจทำให้ไม่สามารถเข้าถึงข้อมูลเดิมได้',
+  'เว็บไซต์นี้ให้บริการผ่าน GitHub Pages ซึ่งบันทึกหมายเลข IP ของผู้เข้าชมเพื่อความปลอดภัย',
+];
 const IMPORTANT_MORE = ['ตัวเลขทั้งหมดคุณกรอกเองจาก My GPF ของ กบข.', 'ผลคำนวณใช้ประกอบการตัดสินใจเท่านั้น'];
 
 
@@ -82,8 +93,8 @@ function installCard(dismissible) {
   // 0.4.1: ไม่พูดถึง Safari กับคนที่ไม่ได้ใช้ Safari (ซัน 22 พ.ย. — คนใช้ Android/Chrome จะงง)
   // 0.4.8: "เสี่ยงข้อมูลหายน้อยกว่า" และ "ข้อมูลไม่ตามไปที่ไอคอน" เฉพาะ iPhone — บน Android ไอคอนกับ Chrome ใช้ข้อมูลชุดเดียวกัน (ทดสอบแท็บเล็ต 17 ธ.ค.)
   const steps = isIOS()
-    ? `<li>แตะปุ่มแชร์${isIOSSafari() ? 'ของ Safari' : ''} (สี่เหลี่ยมมีลูกศรชี้ขึ้น — ถ้าไม่เห็น แตะ ••• ก่อน)</li><li>เลื่อนหา <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)</li><li>แตะ <b>เพิ่ม</b> แล้วเปิดแอพจากไอคอนเกษียณสุข</li>`
-    : `<li>แตะเมนูของเบราว์เซอร์ (⋮ มุมขวาบน)</li><li>เลือก <b>เพิ่มไปยังหน้าจอหลัก</b> หรือ <b>ติดตั้งแอพ</b></li><li>เปิดแอพจากไอคอนเกษียณสุข</li>`;
+    ? `<li>แตะปุ่มแชร์${isIOSSafari() ? 'ของ Safari' : ''} (สี่เหลี่ยมมีลูกศรชี้ขึ้น — ถ้าไม่เห็น แตะ ••• ก่อน)</li><li>เลื่อนหา <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)</li><li>แตะ <b>เพิ่ม</b> แล้วเปิดแอพจากไอคอนสมุดเกษียณสุข</li>`
+    : `<li>แตะเมนูของเบราว์เซอร์ (⋮ มุมขวาบน)</li><li>เลือก <b>เพิ่มไปยังหน้าจอหลัก</b> หรือ <b>ติดตั้งแอพ</b></li><li>เปิดแอพจากไอคอนสมุดเกษียณสุข</li>`;
   const hasData = state && (state.records.length || state.yearEnds.length || state.ledger.length);
   return `<section class="install" aria-labelledby="install-h">
     <div class="install-head"><h2 id="install-h">ใช้แบบไอคอนบนหน้าจอโฮม</h2>${dismissible ? '<button type="button" class="icon-btn" id="hide-install" aria-label="ปิดกล่องแนะนำ">✕</button>' : ''}</div>
@@ -245,7 +256,7 @@ const warnBox = (texts, btnId) => (texts && texts.length ? `<div class="warn-box
 // =====================================================================
 function renderStart(errors = {}, warns = []) {
   const dr = draft || {};
-  view(`<header class="app-head"><div class="brand">${LOGO(50, 52)}<div><span class="brand-name">เกษียณสุข</span><span class="brand-sub">สมุดบันทึกเงิน กบข. ของคุณ</span></div></div>${SUN_ART()}</header>
+  view(`<header class="app-head"><div class="brand">${LOGO(50, 52)}<div>${BRAND}</div></div>${SUN_ART()}</header>
   <main>
     ${installCard(false)}
     <section class="card">
@@ -350,7 +361,7 @@ function renderHome() {
       ${r.principalSince ? `<span class="xsmall muted">เงินต้นอัปเดตล่าสุด ${thaiDate(r.principalSince)}</span>` : ''}`;
   }
 
-  view(`<header class="app-head"><div class="brand">${LOGO(50, 52)}<div><span class="brand-name">เกษียณสุข</span><span class="brand-sub">สมุดบันทึกเงิน กบข. ของคุณ</span></div></div>${SUN_ART()}</header>
+  view(`<header class="app-head"><div class="brand">${LOGO(50, 52)}<div>${BRAND}</div></div>${SUN_ART()}</header>
   <main>
     ${installCard(true)}
     ${backupBannerNeeded() ? `<div class="banner" role="note"><p>สำรองข้อมูลไว้กันหาย <a href="#/data">ไปสำรอง</a></p><button type="button" class="icon-btn" id="hide-banner" aria-label="ปิดแถบชวนสำรอง">✕</button></div>` : ''}
@@ -886,8 +897,9 @@ function renderData() {
     <section class="card">
       <h2 class="card-title">ข้อความสำคัญ</h2>
       <ul style="margin:0;padding-left:20px">${IMPORTANT_3.concat(IMPORTANT_MORE).map(t => `<li>${t}</li>`).join('')}</ul>
+      <details class="about"><summary>อ่านข้อความชี้แจงฉบับเต็ม</summary>${ABOUT.map(t => `<p>${t}</p>`).join('')}</details>
     </section>
-    <p class="footer-note">เกษียณสุข รุ่น ${VERSION} (รุ่นทดสอบ) · ตัวอักษร Mitr และ IBM Plex Sans Thai Looped ใช้ตามสัญญาอนุญาต <a href="fonts/OFL-Mitr.txt">OFL</a></p>
+    <p class="footer-note">สมุดเกษียณสุข รุ่น ${VERSION} (รุ่นทดสอบ) · ตัวอักษร Mitr และ IBM Plex Sans Thai Looped ใช้ตามสัญญาอนุญาต <a href="fonts/OFL-Mitr.txt">OFL</a></p>
   </main>`, has ? 'data' : null);
   const bk = app.querySelector('#do-backup');
   if (bk) bk.addEventListener('click', backupFlow);

@@ -37,7 +37,7 @@
   --principal-line: #E39A78;   /* กราฟ: เส้นเงินต้น */
   --benefit-fill: #FFE9DD;     /* กราฟ: ช่องผลประโยชน์ */
   --sky: #CFE6F5;  --sky-2: #BFDDF2;  /* เมฆฟ้า (เพิ่ม 0.2.0) */
-  --icon-bg: #CCE7F8;   /* พื้นไอคอนแอพ */
+  --icon-bg: #FFF5E4;   /* พื้นไอคอนแอพ */
   --pink-bg: #FBE3E6;  --pink-text: #7A3A45;   /* ป้าย "จดไว้" */
   --up: #1F7A4D;       --up-bg: #E3F4EA;       /* ขึ้น */
   --down: #B2413A;     --down-bg: #FDF1EF;  --down-border: #F3D3CE;  --down-label: #8A3B33;  /* ลง */
@@ -69,6 +69,11 @@ main { flex: 1; padding: 8px 16px 24px; display: flex; flex-direction: column; g
 .app-head .art { flex: none; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-family: var(--font-head); font-size: 22px; font-weight: 500; display: block; }
+.brand-name > span { display: inline-block; white-space: nowrap; }
+/* จอแคบมาก (320 px): ให้ชื่อ "สมุดเกษียณสุข" อยู่บรรทัดเดียว */
+@media (max-width: 359px) { .app-head { padding-left: 16px; padding-right: 16px; gap: 8px; } .brand-name { font-size: 20px; } }
+.about summary { cursor: pointer; color: var(--primary, #2E7D63); min-height: 44px; display: flex; align-items: center; font-size: 15px; }
+.about p { margin: 0 0 10px; font-size: 14px; }
 .brand-sub { font-size: 13px; color: var(--text-2); display: block; }
 .page-head { padding: 22px 20px 6px; display: flex; flex-direction: column; gap: 6px; }
 .page-head h1 { margin: 0; font-family: var(--font-head); font-size: 22px; font-weight: 500; }

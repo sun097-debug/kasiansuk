@@ -1,14 +1,14 @@
 {
-  "name": "เกษียณสุข — สมุดบันทึกเงิน กบข. ของคุณ",
-  "short_name": "เกษียณสุข",
+  "name": "สมุดเกษียณสุข — เข้าใจเงิน วางแผนชีวิต",
+  "short_name": "สมุดเกษียณสุข",
   "lang": "th",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#CCE7F8",
+  "background_color": "#FFF5E4",
   "theme_color": "#F3FAF6",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "icons/icon-192.png?v=0.5.0", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png?v=0.5.0", "sizes": "512x512", "type": "image/png" }
   ]
 }

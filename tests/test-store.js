@@ -39,8 +39,8 @@ const sample = () => {
   eq('S04', 'ไฟล์มีหมายเลขรุ่นรูปแบบข้อมูล (N-06)', JSON.parse(file).schema, 1); }
 
 // S05 ไฟล์ผิด → ไม่ผ่าน + บอกเหตุผล (ข้อมูลเดิมไม่ถูกแตะ เพราะ parseBackup ไม่เขียนอะไร) (AC-21)
-eq('S05', 'ไฟล์ไม่ใช่ JSON', S.parseBackup('สวัสดี').why, 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพเกษียณสุข');
-eq('S05', 'ไฟล์ JSON ของแอพอื่น', S.parseBackup('{"a":1}').why, 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพเกษียณสุข');
+eq('S05', 'ไฟล์ไม่ใช่ JSON', S.parseBackup('สวัสดี').why, 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพสมุดเกษียณสุข');
+eq('S05', 'ไฟล์ JSON ของแอพอื่น', S.parseBackup('{"a":1}').why, 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพสมุดเกษียณสุข');
 eq('S05', 'ไฟล์จากรุ่นใหม่กว่า', S.parseBackup(JSON.stringify({ format: S.FORMAT, schema: 99, data: {} })).ok, false);
 { const st = sample(); st.records[0].pm = null; const p = S.parseBackup(S.makeBackup(st, 'x'));
   eq('S05', 'เงินต้นไม่ครบ 2 ช่อง', p.why, 'มีรายการที่เงินต้นไม่ครบ 2 ช่อง'); }

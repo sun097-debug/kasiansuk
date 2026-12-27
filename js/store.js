@@ -123,8 +123,8 @@ function summarize(d) {
 // อ่านไฟล์สำรอง → ตรวจ → สรุป (ยังไม่แทนที่ข้อมูลในเครื่อง)
 function parseBackup(text) {
   let f;
-  try { f = JSON.parse(text); } catch (e) { return { ok: false, why: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพเกษียณสุข' }; }
-  if (!f || f.format !== FORMAT) return { ok: false, why: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพเกษียณสุข' };
+  try { f = JSON.parse(text); } catch (e) { return { ok: false, why: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพสมุดเกษียณสุข' }; }
+  if (!f || f.format !== FORMAT) return { ok: false, why: 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพสมุดเกษียณสุข' };
   if (!isInt(f.schema) || f.schema > SCHEMA) return { ok: false, why: 'ไฟล์นี้มาจากแอพรุ่นใหม่กว่า กรุณาโหลดหน้าใหม่แล้วลองอีกครั้ง' };
   const bad = checkData(f.data);
   if (bad) return { ok: false, why: bad };
