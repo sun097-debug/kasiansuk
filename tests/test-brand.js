@@ -13,6 +13,7 @@ t('ที่อยู่เดิม (ข้อมูลเดิมต้อง
 t('ชื่อที่เก็บข้อมูลไม่เปลี่ยน', rd('js/store.js').includes("'kasiansuk.data'"));
 t('เลขรุ่นใน index.html ตรงกับแอพ', [...html.matchAll(/\?v=([\d.]+)/g)].every(m => m[1] === V));
 t('ไม่มีชื่อเดิมค้างบนจอ', !/(^|[^ดพ])เกษียณสุข/.test(html + JSON.stringify(man)) && !js.includes('สมุดบันทึกเงิน กบข. ของคุณ'));
+t('สีพื้นไอคอนตรงกันทุกจุด (F2)', man.background_color === '#69A9D8' && rd('dev/make_icons.py').includes("BG = '#69A9D8'"));
 for (const [f, n] of [['apple-touch-icon', 180], ['icon-192', 192], ['icon-512', 512]]) {
   const b = fs.readFileSync(path.join(__dirname, '..', 'icons', f + '.png'));
   t(f + ' ขนาดถูกและพื้นทึบ', b.readUInt32BE(16) === n && b[25] === 2);
