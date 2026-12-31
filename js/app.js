@@ -42,9 +42,11 @@ const cloud = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})" f
 const WINTER = 'mist';   // หน้าหนาว: หมอกเย็น (ซันเลือกแบบ ข. 22 พ.ย.) — แบบหิมะ 'snow' เก็บไว้ดูด้วย ?season=snow
 const SEASON_BY_MONTH = ['', WINTER, 'sky', 'hot', 'hot', 'sky', 'rain', 'rain', 'rain', 'rain', 'sky', WINTER, WINTER];   // ม.ค.–ธ.ค.
 const seasonOf = iso => SEASON_BY_MONTH[+iso.slice(5, 7)];
+// 0.5.0 (ซันตัดสิน 31 ธ.ค.): ซ่อนภาพไว้ก่อน ให้โลโก้และแบรนด์เด่น — เปลี่ยนเป็น true เพื่อแสดงอีกครั้ง · ?season=… ยังใช้ดูภาพได้
+const SHOW_SEASON_ART = false;
 function season() {
   try { const q = new URLSearchParams(location.search).get('season'); if (['sky', 'hot', 'rain', 'snow', 'mist'].includes(q)) return q; } catch (e) { /* ไม่เป็นไร */ }
-  return seasonOf(todayIso());
+  return SHOW_SEASON_ART ? seasonOf(todayIso()) : null;
 }
 const rays = (cx, cy, r, c) => Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, f = n => n.toFixed(1);
   return `<line x1="${f(cx + Math.cos(a) * (r + 3))}" y1="${f(cy + Math.sin(a) * (r + 3))}" x2="${f(cx + Math.cos(a) * (r + 7))}" y2="${f(cy + Math.sin(a) * (r + 7))}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"></line>`; }).join('');
@@ -60,7 +62,7 @@ const ART = {
   // หน้าหนาว ข: พระอาทิตย์อ่อน + หมอกเช้า
   mist: `<circle cx="46" cy="20" r="15" fill="#FFE3D3"></circle><g stroke="#D3E1EA" stroke-width="3.5" stroke-linecap="round"><line x1="8" y1="38" x2="52" y2="38"></line><line x1="22" y1="46" x2="72" y2="46"></line><line x1="6" y1="53" x2="40" y2="53"></line></g>`,
 };
-const SUN_ART = () => `<svg class="art" width="78" height="56" viewBox="0 0 78 56" aria-hidden="true" data-season="${season()}">${ART[season()]}</svg>`;
+const SUN_ART = () => { const s = season(); return s ? `<svg class="art" width="78" height="56" viewBox="0 0 78 56" aria-hidden="true" data-season="${s}">${ART[s]}</svg>` : ''; };
 // ต้นอ่อนข้างหัวกราฟ "เงินที่ค่อย ๆ โต" (0.4.2 — ซันอยากลองดู)
 const SPROUT = `<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" class="sprout"><path d="M9 17 V9" stroke="#62B48C" stroke-width="2" stroke-linecap="round"></path><path d="M9 10 C9 5 5 3 2 4 C2 8 5 10 9 10z" fill="#8FCFB1"></path><path d="M9 9 C9 4 13 2 16 3 C16 7 13 9 9 9z" fill="#76BF9C"></path></svg>`;
 const BACK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>';

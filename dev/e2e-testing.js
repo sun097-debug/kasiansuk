@@ -180,7 +180,7 @@ const missing = (text, words) => words.filter(w => !text.includes(w)).join(', ')
   // ส่วนที่เหลือของแอพ — ใช้ทุกหน้าเพื่อดูการเชื่อมต่อ (AC-23, AC-35)
   for (const h of ['#/record/deposit', '#/record/plan', '#/record/saving', '#/history?f=deposit', '#/history?f=plan', '#/history?f=saving', '#/history/l/t01-plan-2607'])
     await go(p, h, 'main');
-  for (const s of ['hot', 'rain', 'snow', 'mist']) { await p.goto(URL + '?season=' + s + '&r=' + (++n) + '#/'); await p.waitForSelector('.big-money'); }
+  for (const s of ['hot', 'rain', 'snow', 'mist']) { await p.goto(URL + '?season=' + s + '&r=' + (++n) + '#/'); await p.waitForSelector('.big-money'); await p.waitForSelector(`.app-head .art[data-season="${s}"]`); }
   await go(p, '#/data', '#do-backup');
   // 0.4.5 D-31 (O-11): บรรทัดเตือนลบไอคอนในการ์ดสำรองข้อมูล อยู่ก่อนปุ่มสำรอง
   const del = await p.$eval('#icon-delete-note', el => ({ t: el.textContent, inCard: !!el.closest('section') && !!el.closest('section').querySelector('#do-backup') })).catch(() => null);
