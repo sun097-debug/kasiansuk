@@ -1,4 +1,4 @@
-// หน้าจอของแอพเกษียณสุข — รุ่น 0.5.0 (ชื่อสมุดเกษียณสุข + สโลแกน + โลโก้ R2 + ไอคอนพื้นฟ้า F2) · 0.4.10 (เตือนตัวเลขที่น่าจะกรอกผิด) · 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
+// หน้าจอของแอพเกษียณสุข — รุ่น 0.5.0 (ชื่อสมุดเกษียณสุข + สโลแกน + โลโก้ R2 + ไอคอนพื้นฟ้า F2 + เตือนให้เปิดใน Safari/Chrome เมื่อเปิดจากแอพอื่น) · 0.4.10 (เตือนตัวเลขที่น่าจะกรอกผิด) · 0.4.9 (กล่องกำไร/% ไม่ทับกันแม้ตัวเลขยาว · ขั้นตอนสำรองบน Android แนะนำ Google Drive ไม่แนะนำ LINE) · 0.4.8 (กล่องแนะนำไอคอน: ประโยคเรื่องข้อมูลแยก/เสี่ยงน้อยกว่า เฉพาะ iPhone) · 0.4.7 (คำช่วย % : "อัตราเฉลี่ยต่อปีย้อนหลังหลายปี" — ซันเสนอ 14 ธ.ค.) · 0.4.6 (แก้ตามเช็กลิสต์ Testing 14 ธ.ค.: กล่องกำไร/% ไม่ซ้อนเมื่อขยายตัวอักษร, กราฟสลับแล้วไม่เด้ง, คำกล่องพีช, ลิงก์ % นี้คิดอย่างไร) · 0.4.5 (รอบเงินเดือนเริ่มวันที่ 20 + บรรทัดเตือนลบไอคอน) · 0.4.4 (วันที่ยอดเงินเติมไว้ 2 วันก่อน) · 0.4.3 (คำถามเงินต้นไม่รีบถาม) · 0.4.2 (ลายจุดระดับกลาง + กติกาชวนสำรองใหม่ + ภาพตามฤดู + ต้นอ่อน) · 0.4.1 (แก้ตามที่ซันลอง 0.4.0 รอบ 4) · ก่อนหน้า 0.4.0 (สมุด 3 หน้า), 0.3.2, 0.3.1, 0.2.0
 // หน้าที่มีในรุ่นนี้: เริ่มใช้, หน้าหลัก (+ กราฟ + สรุปสมุด), เมนูบันทึก, บันทึกยอด/แก้, ยอดสิ้นปี,
 // จดเงินนำส่ง / จดการเปลี่ยนแผน / จดการออมเพิ่ม (ไม่ใช้คำนวณ), ประวัติ (ทุกประเภท + ตัวกรอง),
 // สำรองข้อมูล (สำรอง / กู้คืน / ข้อความสำคัญ)
@@ -76,10 +76,32 @@ const isStandalone = () => (window.navigator.standalone === true) || (window.mat
 const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 // Safari จริง (ไม่ใช่ Chrome / Firefox / Edge บน iPhone ซึ่งใช้ป้าย CriOS / FxiOS / EdgiOS) — 0.4.1
 const isIOSSafari = () => isIOS() && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+// เบราว์เซอร์ที่ฝังในแอพอื่น (0.5.0 — ซันอนุมัติ 31 ธ.ค.): ข้อมูลที่จดในนั้นไม่ตามไป Safari/Chrome/ไอคอน และเพิ่มไอคอนไม่ได้
+const inAppName = () => {
+  const ua = navigator.userAgent;
+  if (/FBAN\/Messenger|MessengerForiOS|MessengerLite|com\.facebook\.orca|FB_IAB\/(MESSENGER|Orca)/i.test(ua)) return 'Messenger';
+  if (/Instagram/.test(ua)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'Facebook';
+  if (/\bLine\/\d/.test(ua)) return 'LINE';
+  return '';
+};
+const appUrl = () => window.location.origin + window.location.pathname;
+function inAppCard(name) {
+  const hasData = state && (state.records.length || state.yearEnds.length || state.ledger.length);
+  return `<section class="install in-app" aria-labelledby="install-h">
+    <h2 id="install-h">เปิดใน ${isIOS() ? 'Safari' : 'Chrome'} ก่อนเริ่มจด</h2>
+    <p>ตอนนี้คุณเปิดอยู่ใน ${name} ข้อมูลที่จดตรงนี้<b>จะไม่ตามไป</b>ที่ ${isIOS() ? 'Safari' : 'Chrome'} หรือไอคอนบนหน้าจอโฮม</p>
+    <ol><li>แตะเมนู ••• หรือ ⋮ ที่มุมจอ</li><li>เลือก <b>เปิดในเบราว์เซอร์</b> (หรือชื่อใกล้เคียง)</li><li>ถ้าไม่เจอ คัดลอกลิงก์ไปวางใน ${isIOS() ? 'Safari' : 'Chrome'}</li></ol>
+    <button type="button" class="btn btn-soft" id="copy-link">คัดลอกลิงก์</button>
+    <p id="copy-note" role="status" hidden></p>
+    ${hasData ? '<p><b>จดไว้ตรงนี้แล้ว?</b> <a href="#/data">สำรองข้อมูล</a>ก่อน แล้วกู้คืนในเบราว์เซอร์</p>' : ''}
+  </section>`;
+}
 const INSTALL_KEY = 'kasiansuk.installHidden';
 const installHidden = () => { try { return localStorage.getItem(INSTALL_KEY) === '1'; } catch (e) { return false; } };
 function installCard(dismissible) {
   if (isStandalone()) return '';
+  const inApp = inAppName(); if (inApp) return inAppCard(inApp);
   if (dismissible && installHidden()) return '';
   // 0.4.1: ไม่พูดถึง Safari กับคนที่ไม่ได้ใช้ Safari (ซัน 22 พ.ย. — คนใช้ Android/Chrome จะงง)
   // 0.4.8: "เสี่ยงข้อมูลหายน้อยกว่า" และ "ข้อมูลไม่ตามไปที่ไอคอน" เฉพาะ iPhone — บน Android ไอคอนกับ Chrome ใช้ข้อมูลชุดเดียวกัน (ทดสอบแท็บเล็ต 17 ธ.ค.)
@@ -95,6 +117,13 @@ function installCard(dismissible) {
   </section>`;
 }
 function bindInstall() {
+  const c = app.querySelector('#copy-link');
+  if (c) c.addEventListener('click', async () => {
+    const note = app.querySelector('#copy-note'), url = appUrl(); let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { /* บางแอพไม่ให้คัดลอก — แสดงลิงก์ให้กดค้างแทน */ }
+    note.textContent = ok ? `คัดลอกแล้ว — เปิด ${isIOS() ? 'Safari' : 'Chrome'} แล้ววางในช่องที่อยู่เว็บ` : `กดค้างที่ลิงก์นี้เพื่อคัดลอก: ${url}`;
+    note.hidden = false;
+  });
   const b = app.querySelector('#hide-install');
   if (b) b.addEventListener('click', () => { try { localStorage.setItem(INSTALL_KEY, '1'); } catch (e) {} const c = app.querySelector('.install'); if (c) c.remove(); });
 }

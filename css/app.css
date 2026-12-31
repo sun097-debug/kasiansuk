@@ -201,6 +201,9 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--er
 .install h2 { margin: 0; font-family: var(--font-head); font-size: 16px; font-weight: 500; }
 .install ol { margin: 0; padding-left: 22px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
 .install p { margin: 0; font-size: 13px; color: var(--text-2); }
+.install.in-app { background: #FFF4EC; border-color: #FFE9DD; }
+.install.in-app p, .install.in-app ol { color: #6B3F2C; font-size: 14px; }
+.install.in-app #copy-note { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .steps-box { background: var(--mint); border-radius: 14px; padding: 12px 14px; }
 .steps-box ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 
